@@ -1,37 +1,15 @@
-# Завдання 5 — Архітектура (Component Diagram)
+# Lab5 — Архітектура системи бронювання аудиторій
 
-**Студент:** Чакун Олександр  
-**Група:** ІМ-о51  
-**Тема:** бронювання навчальних аудиторій
+Модель PlantUML для UC-02 «Створити бронювання». Схема показує Web UI, API, бізнес-логіку, репозиторії, окрему БД та зовнішній університетський Auth через `ISessionValidation`. `BookingService` керує послідовністю, а `BookingRepository` відповідає за транзакційну перевірку та запис (REQ-02A).
 
-Компонентна UML-діаграма описує архітектурне рішення для **UC-02 «Створити бронювання»**. Основна вимога — повторна перевірка доступності й запис у межах однієї транзакції (REQ-02A).
-
-## Основні частини
-
-- Web UI, вхідний HTTP-порт і Booking API — приймання запиту.
-- BookingService — координує сценарій; AvailabilityService — попередня перевірка.
-- AuthenticationAdapter і вихідний порт Auth — зв'язок із зовнішнім університетським компонентом `<<external>>` через `ISessionValidation`.
-- BookingRepository — блокування, перевірка та запис/відкат у транзакції; RoomRepository — читання аудиторій.
-- Booking Database — окрема БД із сутностями Lab1, зокрема `Building`.
-
-## Файли
-
-| Файл | Призначення |
+| Шлях | Зміст |
 |---|---|
-| [`model/components.puml`](model/components.puml) | Джерело UML Component Diagram |
-| [`renders/components.png`](renders/components.png) | Зображення, яке слід експортувати з поточної версії PlantUML |
-| [`spec.md`](spec.md) | Намір, компоненти, контракти, критерії прийняття та межі обсягу |
-| [`AUDIT.md`](AUDIT.md) | Перевірка відповідності і розбіжності |
-| [`DEFENSE.md`](DEFENSE.md) | Аргументація архітектурних рішень |
-| [`ai/prompts.md`](ai/prompts.md) | Документація фактичного використання ChatGPT |
+| `model/components.puml` | UML Component Diagram (вихідний код) |
+| `renders/components.png` | Рендер актуальної версії PlantUML |
+| `spec.md` | Намір, компоненти, критерії прийняття, поза обсягом |
+| `AUDIT.md` | Топ-3 історичних виправлень та післяревізійні зміни |
+| `DEFENSE.md` | Огляд рішень за DoD §4 |
+| `ai/prompts.md` | Реальні звернення до ChatGPT та його відповіді |
+| `adr/001-atomic-booking.md` | Альтернативи й наслідки транзакційної межі |
 
-## Зв'язок із Lab1–Lab4
-
-- **Lab1:** сутності `User`, `Building`, `Room`, `Booking`, `BookingStatus`, `Equipment`, `RoomEquipment`.
-- **Lab2:** UC-02 та REQ-02A. UC-03–UC-05, NFR-04 та REQ-07 тут поза обсягом.
-- **Lab3:** BookingService керує `beginAtomicBooking` і потім `insertBooking` або `rollbackTransaction`; додаткові компоненти в Lab5 — нове архітектурне деталізування, а не учасники старої sequence-діаграми.
-- **Lab4:** враховано `valid(userId)`, `invalid`, `timeout`.
-
-## Аудит
-
-Виправлення AUD-01 (`Building`), AUD-02 (окремі інтерфейси) та AUD-03 (транзакційна межа) описано в [`AUDIT.md`](AUDIT.md). Зовнішня інтеграція й порти уточнені за відгуком перевірки.
+Для перевірки: відкрити `model/components.puml` у PlantUML Preview, виконати експорт PNG до `renders/components.png` та порівняти візуально. Відмінності Lab3 від Lab5 описано в `AUDIT.md`.

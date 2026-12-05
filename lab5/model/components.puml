@@ -1,39 +1,38 @@
 @startuml
-
-top to bottom direction
-skinparam componentStyle rectangle
-skinparam shadowing false
+left to right direction
+skinparam componentStyle uml2
 skinparam packageStyle rectangle
+skinparam shadowing false
 skinparam linetype ortho
 skinparam nodesep 38
-skinparam ranksep 50
+skinparam ranksep 55
 skinparam defaultFontSize 12
 skinparam ArrowFontSize 10
 
-title Component Diagram — система бронювання аудиторій (UC-02)
+title Component Diagram: бронювання аудиторії — UC-02
 actor "Студент / викладач" as User
 
 rectangle "Система бронювання аудиторій" as System {
   component "Web UI" as UI
-  rectangle "Backend — межа портів" as Backend {
-    package "Порти та API" {
-      component "HTTP вхід" as HttpIn <<port>>
-      component "Booking API" as API
+  component "Backend" as Backend {
+    portin "HTTP" as InHttp
+    portout "Auth" as OutAuth
+    package "API" as ApiLayer {
+      component "Booking API" as BookingAPI
       interface "IBookingApi" as IApi
     }
-    package "Бізнес-логіка та адаптер" {
+    package "Бізнес-логіка" {
       component "BookingService" as BookingSvc
-      interface "IBookingService" as IBooking
+      interface "IBookingService" as IBookingSvc
       component "AvailabilityService" as AvailSvc
       interface "IAvailabilityService" as IAvail
       component "AuthenticationAdapter" as AuthAdapter
       interface "IAuthentication" as IAuth
-      component "Вихід Auth" as AuthOut <<port>>
     }
     package "Доступ до даних" {
       component "BookingRepository" as BookingRepo
-      interface "IBookingRepository" as IBookingRepo
       component "RoomRepository" as RoomRepo
+      interface "IBookingRepository" as IBookingRepo
       interface "IRoomRepository" as IRoomRepo
     }
   }
@@ -43,50 +42,48 @@ component "Університетський сервіс\nавтентифіка
 interface "ISessionValidation" as ISessionValidation
 
 User --> UI
-UI --> HttpIn : HTTP
-HttpIn --> API : запити UC-02
+UI --> InHttp : HTTP / UC-02
+InHttp --> BookingAPI
+BookingAPI ..|> IApi
 UI ..> IApi
-API ..|> IApi
-API ..> IBooking
-BookingSvc ..|> IBooking
-BookingSvc ..> IAvail
+BookingSvc ..|> IBookingSvc
+BookingAPI ..> IBookingSvc
 AvailSvc ..|> IAvail
-BookingSvc ..> IAuth
+BookingSvc ..> IAvail
 AuthAdapter ..|> IAuth
-BookingSvc ..> IBookingRepo
-BookingSvc ..> IRoomRepo
-AvailSvc ..> IBookingRepo
-AvailSvc ..> IRoomRepo
+BookingSvc ..> IAuth
 BookingRepo ..|> IBookingRepo
+BookingSvc ..> IBookingRepo
+AvailSvc ..> IBookingRepo
 RoomRepo ..|> IRoomRepo
-BookingRepo --> DB : транзакції / SQL
-RoomRepo --> DB : читання
-AuthAdapter --> AuthOut : validateSession(session)
-AuthOut ..> ISessionValidation : required
-ExtAuth ..|> ISessionValidation : provided
+BookingSvc ..> IRoomRepo
+AvailSvc ..> IRoomRepo
+BookingRepo --> DB
+RoomRepo --> DB
+AuthAdapter --> OutAuth : validateSession(session)
+OutAuth ..> ISessionValidation
+ExtAuth ..|> ISessionValidation
 
-note right of BookingRepo
-  REQ-02A — як у Lab3:
-  BookingService викликає beginAtomicBooking(...).
+note bottom of BookingRepo
+  REQ-02A / Lab3:
+  BookingService: beginAtomicBooking(...)
   BookingRepository: beginTransactionAndLockRoom(roomId),
-  findBlockingBookings(...), availabilityResult.
-  Якщо вільно: BookingService -> insertBooking(..., Pending),
-  а Repository виконує INSERT та commitTransaction().
-  Якщо конфлікт: BookingService -> rollbackTransaction().
-  Перевірка й запис належать одній транзакції.
+  findBlockingBookings(...) -> availabilityResult
+  BookingService: insertBooking(..., Pending)
+  або rollbackTransaction()
+  BookingRepository: INSERT + commit / rollback
+  Перевірка та запис — в одній транзакції.
 end note
 
-note right of AuthAdapter
-  validateSession(session):
-  valid(userId) / invalid / timeout.
-  Lab3: прямий логічний виклик Auth;
-  Lab5: інтеграція деталізована адаптером.
+note bottom of AuthAdapter
+  Auth result: valid(userId) / invalid / timeout.
+  Lab3: Auth — логічний учасник;
+  Lab5: виклик реалізує AuthenticationAdapter.
 end note
 
 legend bottom
-  <<port>> — логічна точка входу / виходу Backend.
-  ..|> provided; ..> required.
-  ISessionValidation надає зовнішній компонент.
-  Booking Database — поза пакетом «Доступ до даних».
+  portin / portout — порти на межі Backend
+  ..|> provided (реалізує); ..> required (використовує)
+  <<external>> — компонент поза межами системи
 endlegend
 @enduml
