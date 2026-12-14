@@ -1,0 +1,75 @@
+@startuml
+
+title Архітектура системи бронювання навчальних аудиторій — UC-02
+left to right direction
+skinparam nodesep 25
+skinparam ranksep 45
+skinparam linetype ortho
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+package "Система бронювання навчальних аудиторій" as System {
+  component "Web UI" as UI
+
+  component "Backend" as Backend {
+    portin "HTTP вхід" as HttpIn
+    portout "Вихід Auth" as AuthOut
+
+    component "Booking API" as BookingAPI
+    component "BookingService" as BookingService
+    component "AvailabilityService" as AvailabilityService
+    component "AuthenticationAdapter" as AuthAdapter
+    component "BookingRepository" as BookingRepository
+    component "RoomRepository" as RoomRepository
+
+    interface "IBookingAPI" as IBookingAPI
+    interface "IBookingCreation" as IBookingCreation
+    interface "IAvailabilityCheck" as IAvailabilityCheck
+    interface "IAuthentication" as IAuthentication
+    interface "IBookingRepository" as IBookingRepository
+    interface "IRoomRepository" as IRoomRepository
+
+    HttpIn --> IBookingAPI : HTTP запит
+    BookingAPI ..|> IBookingAPI
+
+    BookingService ..|> IBookingCreation
+    BookingAPI ..> IBookingCreation
+
+    AvailabilityService ..|> IAvailabilityCheck
+    BookingService ..> IAvailabilityCheck
+
+    AuthAdapter ..|> IAuthentication
+    BookingService ..> IAuthentication
+
+    BookingRepository ..|> IBookingRepository
+    BookingService ..> IBookingRepository
+    AvailabilityService ..> IBookingRepository
+
+    RoomRepository ..|> IRoomRepository
+    AvailabilityService ..> IRoomRepository
+
+    AuthAdapter --> AuthOut : validateSession(session)
+
+    note right of BookingRepository
+      REQ-02: атомарна перевірка та запис.
+      Блокування Room в одній транзакції.
+      Повторна перевірка конфліктів.
+      Успіх: insertBooking(..., Pending), COMMIT.
+      Конфлікт або помилка: ROLLBACK.
+      REQ-02A, REQ-03: захист від конфліктів.
+    end note
+  }
+
+  database "Booking Database" as DB
+  UI --> HttpIn : HTTPS / JSON
+  BookingRepository ..> DB : читання / запис
+  RoomRepository ..> DB : читання даних
+}
+
+component "University Authentication Service" as AuthService <<external>>
+interface "ISessionValidation" as ISessionValidation
+
+AuthOut ..> ISessionValidation : validateSession(session)
+AuthService ..|> ISessionValidation
+
+@enduml
