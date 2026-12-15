@@ -63,7 +63,7 @@
 | DEP-15 | `AuthAdapter → AuthOut` | Port connection | Lab2 UC-06; ADR D-02, D-05 | Адаптер звертається до зовнішньої автентифікації через порт. |
 | DEP-16 | `AuthOut → ISessionValidation` | Required / Port connection | Lab2 UC-06; Lab3 `validateSession(session)`; ADR D-05 | Вихідний порт використовує зовнішній контракт перевірки сесії. |
 | DEP-17 | `AuthService → ISessionValidation` | Provided | Lab2 UC-06; Lab3 SC-02 | Зовнішній сервіс надає операцію перевірки сесії. |
-| DEP-18 | `BookingRepository → DB` | Data access | Lab1 `Room`, `Booking`, `BookingStatus`; Lab3 SC-02, SC-03; ADR D-03 | `beginTransactionAndLockRoom()`, `findBlockingBookings()` та запис виконуються в межах транзакції. |
+| DEP-18 | `BookingRepository → DB` | Data access | Lab1 `Room`, `Booking`, `BookingStatus`; Lab3 SC-02, SC-03, SC-08; ADR D-03 | Репозиторій виконує блокування `Room`, перевірку конфліктів і транзакційний запис. Для SC-08 враховуються інтервали `[start, end)`, тому суміжні бронювання не конфліктують. |
 | DEP-19 | `RoomRepository → DB` | Data access | Lab1 `Room`; Lab3 SC-07; ADR D-04 | Окремий доступ до даних аудиторій — деталізація Lab5; у Lab3 їх отримував BookingRepository. |
 
 ## Топ-3 виявлені розбіжності
@@ -106,13 +106,13 @@
 
 ## Виправлення та коміти
 
-| ID розбіжності | Змінені файли | Хеш коміту | Результат перевірки |
+| ID розбіжності | Файли із зафіксованими виправленнями | Хеш коміту | Результат перевірки |
 |---|---|---|---|
 | AUD-02 | `lab5/model/component.puml` | `20a259b` | У початковому коміті діаграми атомарність пов'язана з REQ-02. |
 | AUD-03 | `lab5/model/component.puml` | `20a259b` | У початковому коміті явно зазначено ROLLBACK при конфлікті або помилці. |
 | AUD-05 | `lab5/model/component.puml` | `20a259b` | У початковому коміті вказано HTTPS/JSON між Web UI та Backend. |
 
-**Обмеження доказовості:** коміт `20a259b` (`add model and render`, 14.12.2026) уперше додає `lab5/model/component.puml` і `lab5/renders/component.png`. Він підтверджує зафіксований стан, **але не є окремими комітами-виправленнями**. Історію змін до першого коміту відновити з цього коміту неможливо.
+**Обмеження доказовості:** коміт `20a259b` (`add model and render`, 14.12.2026) уперше додає `lab5/model/component.puml` і `lab5/renders/component.png`. Він підтверджує наявність виправлених положень у першій версії компонентної діаграми, **але не підтверджує окремих комітів-виправлень**. Історію змін до першого коміту відновити з цього коміту неможливо.
 
 ## Залишкові обмеження
 
