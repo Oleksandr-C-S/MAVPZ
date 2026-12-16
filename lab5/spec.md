@@ -11,7 +11,7 @@ UML Component Diagram описує архітектуру системи бро�
 - **Booking Database** — зберігання даних згідно з ER-моделлю Lab1.
 
 ## Зовнішня інтеграція та межі
-System Boundary охоплює Web UI, Backend і Booking Database; Backend містить Booking API, сервіси, AuthenticationAdapter і репозиторії. `HttpIn` (`portin`) на межі Backend відкриває доступ до `IBookingAPI` через HTTPS/JSON. `AuthOut` (`portout`) використовується адаптером для звернення до `ISessionValidation`, який надає `University Authentication Service` (`<<external>>`) поза системою. При недійсній сесії або тайм-ауті бронювання не створюється (Fail Closed).
+System Boundary охоплює Web UI, Backend і Booking Database; Backend містить Booking API, сервіси, AuthenticationAdapter і репозиторії. `HttpIn` (`portin`) на межі Backend відкриває доступ до `IBookingAPI` через HTTPS/JSON. `AuthOut` (`portout`) використовується адаптером для звернення до `ISessionValidation`, який надає `University Authentication Service` (`<<external>>`) поза системою. Недійсна сесія або тайм-аут означає відмову до початку транзакції. Адаптер ігнорує запізнілу відповідь.
 
 ## Provided / Required Interfaces
 | Інтерфейс | Provided | Required |
@@ -26,8 +26,8 @@ System Boundary охоплює Web UI, Backend і Booking Database; Backend мі
 
 ## Архітектурні обмеження
 - **REQ-02:** `BookingService` координує виклики; `BookingRepository` блокує `Room`, повторно перевіряє конфлікти та записує бронювання в одній транзакції. Усі конкурентні операції дотримуються одного протоколу блокування.
-- **REQ-02A:** при втраті доступності запис не створюється; `searchContext` визначає тип повідомлення, а не поточну доступність. **REQ-03:** враховуються лише бронювання з `BookingStatus.blocks_room = true`.
-- Інтервали — `[start, end)` за умови `starts_at < ends_at`; суміжні бронювання не конфліктують. Новий статус — `Pending`; успіх завершується `COMMIT`, конфлікт або помилка — `ROLLBACK`.
+- **REQ-02A:** при втраті доступності після пошуку користувач отримує повідомлення без створення запису; `searchContext` визначає тип повідомлення, а не поточну доступність. **REQ-03:** враховуються лише бронювання з `BookingStatus.blocks_room = true`.
+- Інтервали — `[start, end)` за умови `starts_at < ends_at`; суміжні бронювання не конфліктують. Новий статус — `Pending`; успіх завершується `COMMIT`, конфлікт або помилка за активної транзакції — `ROLLBACK`.
 - `Booking.user_id` береться з підтвердженої сесії. **NFR-04 / NFR-06:** HTTPS із TLS 1.2+, JSON; для майбутньої реалізації — C#/.NET 8 або новіша підтримувана LTS-версія.
 
 ## Узгодженість із Lab1–4
@@ -45,8 +45,10 @@ System Boundary охоплює Web UI, Backend і Booking Database; Backend мі
 - [x] Відображено атомарність REQ-02 та обробку REQ-02A / REQ-03.
 - [x] Описано архітектурні обмеження NFR-04 / NFR-06.
 - [x] `AUDIT.md` містить трасування компонентів і залежностей до Lab1–4, а нові рішення пояснені.
+- [x] Лінія `HttpIn → IBookingAPI` залишається в Backend. Стрілки не перекривають підписи.
+- [x] Примітка розрізняє атомарність, втрату доступності після пошуку та умови конфлікту.
 - [x] Візуально звірено `renders/component.png` із `model/component.puml`.
-- [ ] Незалежно повторено рендеринг без помилок і зіставлено результат із наданим PNG.
+- [x] Перевірено також стандартний рендер PlantUML.
 
 ## Поза обсягом
 UC-03–UC-05, повний пошук аудиторій, перевірки права власності під час перегляду/зміни бронювань за NFR-04 і нагадування REQ-07 не деталізуються. Ідентифікація автора нового бронювання залишається в межах UC-02.
