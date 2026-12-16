@@ -2,9 +2,8 @@
 
 title Архітектура системи бронювання навчальних аудиторій — UC-02
 left to right direction
-skinparam nodesep 25
-skinparam ranksep 45
-skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 70
 skinparam shadowing false
 skinparam componentStyle rectangle
 
@@ -29,7 +28,7 @@ package "Система бронювання навчальних аудитор
     interface "IBookingRepository" as IBookingRepository
     interface "IRoomRepository" as IRoomRepository
 
-    HttpIn --> IBookingAPI : HTTP запит
+    HttpIn --> IBookingAPI
     BookingAPI ..|> IBookingAPI
 
     BookingService ..|> IBookingCreation
@@ -48,9 +47,9 @@ package "Система бронювання навчальних аудитор
     RoomRepository ..|> IRoomRepository
     AvailabilityService ..> IRoomRepository
 
-    AuthAdapter --> AuthOut : validateSession(session)
+    AuthAdapter --> AuthOut
 
-    note right of BookingRepository
+    note bottom of BookingRepository
       REQ-02: атомарна перевірка та запис.
       Блокування Room в одній транзакції.
       Повторна перевірка конфліктів.
