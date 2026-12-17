@@ -2,8 +2,8 @@
 
 title Архітектура системи бронювання навчальних аудиторій — UC-02
 left to right direction
-skinparam nodesep 55
-skinparam ranksep 70
+skinparam nodesep 65
+skinparam ranksep 40
 skinparam shadowing false
 skinparam componentStyle rectangle
 
@@ -29,33 +29,35 @@ package "Система бронювання навчальних аудитор
     interface "IRoomRepository" as IRoomRepository
 
     HttpIn --> IBookingAPI
-    BookingAPI ..|> IBookingAPI
+    IBookingAPI <|.. BookingAPI
 
-    BookingService ..|> IBookingCreation
+    IBookingCreation <|.. BookingService
     BookingAPI ..> IBookingCreation
 
-    AvailabilityService ..|> IAvailabilityCheck
+    IAvailabilityCheck <|.. AvailabilityService
     BookingService ..> IAvailabilityCheck
 
-    AuthAdapter ..|> IAuthentication
+    IAuthentication <|.. AuthAdapter
     BookingService ..> IAuthentication
 
-    BookingRepository ..|> IBookingRepository
+    IBookingRepository <|.. BookingRepository
     BookingService ..> IBookingRepository
     AvailabilityService ..> IBookingRepository
 
-    RoomRepository ..|> IRoomRepository
+    IRoomRepository <|.. RoomRepository
     AvailabilityService ..> IRoomRepository
 
     AuthAdapter --> AuthOut
 
     note bottom of BookingRepository
-      REQ-02: атомарна перевірка та запис.
-      Блокування Room в одній транзакції.
-      Повторна перевірка конфліктів.
-      Успіх: insertBooking(..., Pending), COMMIT.
-      Конфлікт або помилка: ROLLBACK.
-      REQ-02A, REQ-03: захист від конфліктів.
+      REQ-02 · В одній транзакції заблокувати Room,
+      повторно перевірити конфлікти й додати Booking.
+      Успіх → Pending, COMMIT. Конфлікт або помилка
+      за активної транзакції → ROLLBACK.
+      REQ-02A · Якщо після пошуку аудиторія зайнята,
+      відмовити й повідомити про втрату доступності.
+      REQ-03 · Конфлікт для тієї самої Room вимагає
+      перетину [start, end) і blocks_room = true.
     end note
   }
 
@@ -69,6 +71,6 @@ component "University Authentication Service" as AuthService <<external>>
 interface "ISessionValidation" as ISessionValidation
 
 AuthOut ..> ISessionValidation : validateSession(session)
-AuthService ..|> ISessionValidation
+ISessionValidation <|.. AuthService
 
 @enduml
